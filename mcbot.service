@@ -1,0 +1,15 @@
+[Unit]
+Description=MC Discord Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=mcbot
+WorkingDirectory=/opt/mcbot
+EnvironmentFile=/opt/mcbot/.env
+ExecStart=/opt/mcbot/mcbot
+Restart=on-failure
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
