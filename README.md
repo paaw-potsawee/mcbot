@@ -8,6 +8,7 @@ Discord bot that controls a Minecraft server: runs RCON commands, shows the serv
 | --------------- | --------------------------- | ---------------------------------------- |
 | `/domain`       | Everyone                    | Show the address to join                 |
 | `/status`       | Everyone                    | Online/offline and player count          |
+| `/list`         | Everyone                    | Show who's online on the server          |
 | `/ip`           | Admins + `ALLOWED_USER_IDS` | Show current public IP (only you see it) |
 | `/mc <command>` | Admins                      | Run a command via RCON                   |
 | `/updatedns`    | Admins                      | Force a Cloudflare DNS update            |

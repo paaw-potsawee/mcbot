@@ -27,6 +27,8 @@ func (b *Bot) onInteraction(s *discordgo.Session, i *discordgo.InteractionCreate
 		b.cmdIP(s, i)
 	case "status":
 		b.cmdStatus(s, i)
+	case "list":
+		b.cmdList(s, i)
 	case "mc":
 		b.cmdMC(s, i, data)
 	case "updatedns":
@@ -148,6 +150,33 @@ func (b *Bot) cmdStatus(s *discordgo.Session, i *discordgo.InteractionCreate) {
 		return
 	}
 	b.edit(s, i, "🟢 Minecraft server is **online**.\n```\n"+truncate(out, 1800)+"\n```")
+}
+
+func (b *Bot) cmdList(s *discordgo.Session, i *discordgo.InteractionCreate) {
+	if err := b.deferReply(s, i, false); err != nil {
+		slog.Error("defer failed", "err", err)
+		return
+	}
+	out, err := b.rc.Exec("list")
+	if err != nil {
+		b.edit(s, i, "🔴 Minecraft server is **offline** (RCON unreachable).")
+		return
+	}
+	out = clean(out)
+	m := playersRe.FindStringSubmatch(out)
+	if m == nil {
+		b.edit(s, i, "🟢 Minecraft server is **online**.\n```\n"+truncate(out, 1800)+"\n```")
+		return
+	}
+	names := ""
+	if idx := strings.Index(out, ":"); idx != -1 {
+		names = strings.TrimSpace(out[idx+1:])
+	}
+	if m[1] == "0" || names == "" {
+		b.edit(s, i, fmt.Sprintf("🟢 Minecraft server is **online** — nobody is on right now. (%s/%s)", m[1], m[2]))
+		return
+	}
+	b.edit(s, i, fmt.Sprintf("🟢 **%s/%s online:** %s", m[1], m[2], truncate(names, 1700)))
 }
 
 func (b *Bot) cmdMC(s *discordgo.Session, i *discordgo.InteractionCreate, data discordgo.ApplicationCommandInteractionData) {
